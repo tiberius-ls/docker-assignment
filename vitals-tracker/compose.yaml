@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    image: em3kabuild/vitals-tracker:latest
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: vitals
+      DB_USER: vitals
+      DB_PASSWORD: vitals_password
+    depends_on:
+      - db
+    networks:
+      - vitals-net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vitals
+      POSTGRES_USER: vitals
+      POSTGRES_PASSWORD: vitals_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - vitals-net
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+
+networks:
+  vitals-net:
+    driver: bridge
